@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>최소문법 - 이미지 사고전환 훈련</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .exercise-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .exercise-number {
+            background: #4facfe;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 300px;
+            background: #e8f2ff;
+            border: 2px dashed #4facfe;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .concept-image {
+            font-size: 4rem;
+            color: #4facfe;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .korean-sentence {
+            background: #fff5e6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff9500;
+        }
+
+        .english-target {
+            background: #e6f7ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1890ff;
+        }
+
+        .practice-area {
+            margin-top: 20px;
+        }
+
+        .speech-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d9d9d9;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .speech-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+
+        .feedback.incorrect {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .stats {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 최소문법 훈련소</h1>
+            <p>이미지로 생각하고, 구조로 말하기</p>
+        </div>
+
+        <div class="main-content">
+            <div class="stats">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="currentExercise">1</div>
+                        <div class="stat-label">현재 문제</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">50</div>
+                        <div class="stat-label">총 문제</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="correctCount">0</div>
+                        <div class="stat-label">정답 수</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="accuracy">0%</div>
+                        <div class="stat-label">정확도</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-number" id="exerciseNumber">1</div>
+                
+                <div class="image-container">
+                    <div class="concept-image" id="conceptImage">
+                        🏃‍♂️➡️🏠<br>
+                        <small style="font-size: 1rem; color: #666;">행위자 → 동작 → 목적지</small>
+                    </div>
+                </div>
+
+                <div class="korean-sentence">
+                    <strong>한국어 사고:</strong> <span id="koreanSentence">"나는 집에 간다"</span>
+                </div>
+
+                <div class="english-target">
+                    <strong>영어 구조:</strong> <span id="englishTarget">I go home</span>
+                </div>
+
+                <div class="practice-area">
+                    <input type="text" class="speech-input" id="userInput" placeholder="이미지를 보고 영어로 발화해보세요...">
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="checkAnswer()">
+                            ✓ 답안 확인
+                        </button>
+                        <button class="btn btn-secondary" onclick="showHint()">
+                            💡 힌트
+                        </button>
+                        <button class="btn btn-secondary" onclick="playAudio()">
+                            🔊 발음 듣기
+                        </button>
+                    </div>
+
+                    <div class="feedback" id="feedback"></div>
+                </div>
+
+                <div class="navigation">
+                    <button class="btn btn-secondary" onclick="previousExercise()">← 이전</button>
+                    <button class="btn btn-primary" onclick="nextExercise()">다음 →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 50개 예문 데이터
+        const exercises = [
+            {
+                korean: "나는 집에 간다",
+                english: "I go home",
+                image: "🏃‍♂️➡️🏠",
+                concept: "행위자 → 동작 → 목적지",
+                hint: "주어(I) + 동사(go) + 목적지(home)",
+                pattern: "SV+장소부사"
+            },
+            {
+                korean: "그녀는 책을 읽는다",
+                english: "She reads a book",
+                image: "👩📖",
+                concept: "행위자 → 동작 → 대상",
+                hint: "주어(She) + 동사(reads) + 목적어(a book)",
+                pattern: "SVO"
+            },
+            {
+                korean: "비가 온다",
+                english: "It rains",
+                image: "☁️💧⬇️",
+                concept: "자연현상의 주체화",
+                hint: "가주어 It + 동사(rains)",
+                pattern: "가주어 구문"
+            },
+            {
+                korean: "아이들이 공원에서 놀고 있다",
+                english: "Children are playing in the park",
+                image: "👶👶🏃‍♂️🌳",
+                concept: "복수 행위자 → 진행 동작 → 장소",
+                hint: "복수주어 + be동사 + -ing + 장소",
+                pattern: "진행형 + 장소"
+            },
+            {
+                korean: "나는 어제 영화를 봤다",
+                english: "I watched a movie yesterday",
+                image: "👤🎬⏰",
+                concept: "과거 완료된 행위",
+                hint: "주어 + 과거동사 + 목적어 + 시간",
+                pattern: "과거형 + 시간부사"
+            },
+            {
+                korean: "선생님이 학생들에게 수학을 가르친다",
+                english: "The teacher teaches math to students",
+                image: "👨‍🏫➡️👥📊",
+                concept: "전달자 → 내용 → 수용자",
+                hint: "주어 + 동사 + 직접목적어 + to + 간접목적어",
+                pattern: "4형식 문장"
+            },
+            {
+                korean: "그 음식이 맛있다",
+                english: "The food tastes good",
+                image: "🍽️😋✨",
+                concept: "대상의 속성 표현",
+                hint: "주어 + 감각동사 + 형용사",
+                pattern: "2형식 (감각동사)"
+            },
+            {
+                korean: "나는 그를 의사라고 생각한다",
+                english: "I think him a doctor",
+                image: "👤💭👨‍⚕️",
+                concept: "인식의 구조화",
+                hint: "주어 + 동사 + 목적어 + 목적보어",
+                pattern: "5형식 문장"
+            },
+            {
+                korean: "새들이 하늘을 날고 있다",
+                english: "Birds are flying in the sky",
+                image: "🐦🐦☁️⬆️",
+                concept: "복수 행위자 → 진행 → 공간",
+                hint: "복수주어 + be동사 + -ing + in + 장소",
+                pattern: "진행형 + 전치사구"
+            },
+            {
+                korean: "문이 열려 있다",
+                english: "The door is open",
+                image: "🚪↔️",
+                concept: "상태의 지속",
+                hint: "주어 + be동사 + 형용사",
+                pattern: "1형식 (상태)"
+            },
+            {
+                korean: "그녀는 매일 커피를 마신다",
+                english: "She drinks coffee every day",
+                image: "👩☕📅",
+                concept: "반복적 행위",
+                hint: "주어 + 현재동사 + 목적어 + 빈도부사",
+                pattern: "현재형 + 빈도부사"
+            },
+            {
+                korean: "아기가 울고 있다",
+                english: "The baby is crying",
+                image: "👶😢💧",
+                concept: "진행 중인 감정 표현",
+                hint: "주어 + be동사 + -ing",
+                pattern: "현재진행형"
+            },
+            {
+                korean: "우리는 내일 여행을 갈 것이다",
+                english: "We will travel tomorrow",
+                image: "👥✈️📅➡️",
+                concept: "미래 계획",
+                hint: "주어 + will + 동사원형 + 시간",
+                pattern: "미래형"
+            },
+            {
+                korean: "그가 숙제를 다 했다",
+                english: "He has finished his homework",
+                image: "👨📝✅",
+                concept: "완료된 상태",
+                hint: "주어 + have/has + 과거분사 + 목적어",
+                pattern: "현재완료형"
+            },
+            {
+                korean: "고양이가 쥐를 쫓고 있었다",
+                english: "The cat was chasing a mouse",
+                image: "🐱➡️🐭",
+                concept: "과거 진행 상황",
+                hint: "주어 + was/were + -ing + 목적어",
+                pattern: "과거진행형"
+            },
+            {
+                korean: "이 케이크가 달다",
+                english: "This cake is sweet",
+                image: "🎂😋🍯",
+                concept: "맛의 속성",
+                hint: "주어 + be동사 + 형용사",
+                pattern: "be + 형용사"
+            },
+            {
+                korean: "학생들이 교실에 앉아 있다",
+                english: "Students are sitting in the classroom",
+                image: "👥🪑🏫",
+                concept: "위치 상태의 진행",
+                hint: "복수주어 + be동사 + -ing + 장소",
+                pattern: "진행형 + 장소"
+            },
+            {
+                korean: "나는 그 소식을 들었다",
+                english: "I heard the news",
+                image: "👂📰❗",
+                concept: "감각을 통한 인지",
+                hint: "주어 + 감각동사 + 목적어",
+                pattern: "감각동사 + 목적어"
+            },
+            {
+                korean: "해가 동쪽에서 뜬다",
+                english: "The sun rises in the east",
+                image: "🌅➡️🧭",
+                concept: "자연 현상의 규칙성",
+                hint: "주어 + 자동사 + 방향",
+                pattern: "자동사 + 전치사구"
+            },
+            {
+                korean: "그들은 파티를 준비하고 있다",
+                english: "They are preparing a party",
+                image: "👥🎉🎈",
+                concept: "진행 중인 준비 활동",
+                hint: "주어 + be동사 + -ing + 목적어",
+                pattern: "진행형 + 목적어"
+            },
+            {
+                korean: "강아지가 꼬리를 흔든다",
+                english: "The dog wags its tail",
+                image: "🐕↔️",
+                concept: "반복적 신체 동작",
+                hint: "주어 + 동사 + 소유격 + 신체부위",
+                pattern: "소유격 + 신체부위"
+            },
+            {
+                korean: "엄마가 아이에게 책을 읽어준다",
+                english: "Mom reads a book to her child",
+                image: "👩➡️👶📚",
+                concept: "전달 행위의 구조",
+                hint: "주어 + 동사 + 목적어 + to + 대상",
+                pattern: "3형식을 4형식으로"
+            },
+            {
+                korean: "물이 끓고 있다",
+                english: "Water is boiling",
+                image: "💧🔥💨",
+                concept: "상태 변화의 진행",
+                hint: "주어 + be동사 + -ing",
+                pattern: "상태변화 진행형"
+            },
+            {
+                korean: "나는 피곤하다",
+                english: "I am tired",
+                image: "👤😴💤",
+                concept: "현재 상태",
+                hint: "주어 + be동사 + 형용사",
+                pattern: "상태 표현"
+            },
+            {
+                korean: "그녀는 노래를 잘 부른다",
+                english: "She sings well",
+                image: "👩🎤✨",
+                concept: "능력의 표현",
+                hint: "주어 + 동사 + 부사",
+                pattern: "동사 + 부사"
+            },
+            {
+                korean: "비행기가 하늘에 떠 있다",
+                english: "The airplane is flying in the sky",
+                image: "✈️☁️⬆️",
+                concept: "공간에서의 이동",
+                hint: "주어 + be동사 + -ing + 장소",
+                pattern: "진행형 + 장소"
+            },
+            {
+                korean: "아이가 공을 던진다",
+                english: "The child throws a ball",
+                image: "👶⚾➡️",
+                concept: "물체의 이동 시키기",
+                hint: "주어 + 타동사 + 목적어",
+                pattern: "타동사 구문"
+            },
+            {
+                korean: "꽃이 예쁘다",
+                english: "Flowers are beautiful",
+                image: "🌸🌺✨",
+                concept: "외관의 속성",
+                hint: "주어 + be동사 + 형용사",
+                pattern: "외관 형용사"
+            },
+            {
+                korean: "학생이 질문을 한다",
+                english: "A student asks a question",
+                image: "👨‍🎓❓💭",
+                concept: "언어 행위",
+                hint: "주어 + 동사 + 목적어",
+                pattern: "언어동사 + 목적어"
+            },
+            {
+                korean: "나무가 바람에 흔들린다",
+                english: "Trees sway in the wind",
+                image: "🌳💨↔️",
+                concept: "외력에 의한 움직임",
+                hint: "주어 + 자동사 + 원인",
+                pattern: "자동사 + 전치사구"
+            },
+            {
+                korean: "시계가 시간을 알려준다",
+                english: "The clock shows the time",
+                image: "🕐➡️⏰",
+                concept: "정보의 표시",
+                hint: "주어 + 동사 + 목적어",
+                pattern: "정보동사 구문"
+            },
+            {
+                korean: "아이들이 웃고 있다",
+                english: "Children are laughing",
+                image: "👶👶😄",
+                concept: "집단의 감정 표현",
+                hint: "복수주어 + be동사 + -ing",
+                pattern: "감정동사 진행형"
+            },
+            {
+                korean: "불이 밝다",
+                english: "The light is bright",
+                image: "💡✨🔆",
+                concept: "빛의 속성",
+                hint: "주어 + be동사 + 형용사",
+                pattern: "물리적 속성"
+            },
+            {
+                korean: "그는 매우 빠르게 달린다",
+                english: "He runs very fast",
+                image: "🏃‍♂️💨⚡",
+                concept: "동작의 방식",
+                hint: "주어 + 동사 + 부사",
+                pattern: "방식 부사"
+            },
+            {
+                korean: "새가 둥지를 만든다",
+                english: "A bird builds a nest",
+                image: "🐦🏠🥚",
+                concept: "창조 행위",
+                hint: "주어 + 타동사 + 목적어",
+                pattern: "창조동사 구문"
+            },
+            {
+                korean: "음악이 들린다",
+                english: "Music is heard",
+                image: "🎵👂🎶",
+                concept: "수동적 감각",
+                hint: "주어 + be동사 + 과거분사",
+                pattern: "수동태"
+            },
+            {
+                korean: "그녀는 행복해 보인다",
+                english: "She looks happy",
+                image: "👩😊✨",
+                concept: "외관으로 보는 상태",
+                hint: "주어 + 감각동사 + 형용사",
+                pattern: "감각동사 + 형용사"
+            },
+            {
+                korean: "컴퓨터가 작동하고 있다",
+                english: "The computer is working",
+                image: "💻⚡🔄",
+                concept: "기계의 동작 상태",
+                hint: "주어 + be동사 + -ing",
+                pattern: "기계동작 진행형"
+            },
+            {
+                korean: "강이 바다로 흐른다",
+                english: "Rivers flow to the sea",
+                image: "🏞️➡️🌊",
+                concept: "자연스러운 이동",
+                hint: "주어 + 자동사 + 방향",
+                pattern: "자동사 + 방향"
+            },
+            {
+                korean: "의사가 환자를 진료한다",
+                english: "The doctor examines patients",
+                image: "👨‍⚕️🔍👤",
+                concept: "전문적 행위",
+                hint: "주어 + 타동사 + 목적어",
+                pattern: "전문동사 구문"
+            },
+            {
+                korean: "별이 밤하늘에 빛난다",
+                english: "Stars shine in the night sky",
+                image: "⭐✨🌙",
+                concept: "자연 발광",
+                hint: "주어 + 자동사 + 장소",
+                pattern: "자동사 + 장소"
+            },
+            {
+                korean: "학생들이 시험을 준비한다",
+                english: "Students prepare for exams",
+                image: "👥📚📝",
+                concept: "미래를 위한 현재 행위",
+                hint: "주어 + 동사 + for + 목적",
+                pattern: "prepare for 구문"
+            },
+            {
+                korean: "바람이 세게 분다",
+                english: "The wind blows hard",
+                image: "💨🌪️⚡",
+                concept: "자연력의 강도",
+                hint: "주어 + 자동사 + 부사",
+                pattern: "자연현상 + 강도부사"
+            },
+            {
+                korean: "그는 친구들과 함께 있다",
+                english: "He is with his friends",
+                image: "👨👥🤝",
+                concept: "동반 상태",
+                hint: "주어 + be동사 + with + 대상",
+                pattern: "be with 구문"
+            },
+            {
+                korean: "가게가 문을 연다",
+                english: "The store opens",
+                image: "🏪🚪📅",
+                concept: "상태 변화 행위",
+                hint: "주어 + 자동사",
+                pattern: "상태변화 자동사"
+            },
+            {
+                korean: "아이가 장난감을 가지고 논다",
+                english: "The child plays with toys",
+                image: "👶🧸🎮",
+                concept: "도구를 활용한 놀이",
+                hint: "주어 + 동사 + with + 대상",
+                pattern: "play with 구문"
+            },
+            {
+                korean: "해가 서쪽으로 진다",
+                english: "The sun sets in the west",
+                image: "🌅➡️🌄",
+                concept: "자연 순환의 방향",
+                hint: "주어 + 자동사 + 방향",
+                pattern: "자연현상 + 방향"
+            },
+            {
+                korean: "그녀는 편지를 쓰고 있다",
+                english: "She is writing a letter",
+                image: "👩✍️💌",
+                concept: "창작 행위의 진행",
+                hint: "주어 + be동사 + -ing + 목적어",
+                pattern: "창작동사 진행형"
+            },
+            {
+                korean: "물고기가 물속에서 헤엄친다",
+                english: "Fish swim in water",
+                image: "🐟🌊💫",
+                concept: "자연 서식지에서의 움직임",
+                hint: "주어 + 자동사 + 장소",
+                pattern: "서식지 동사"
+            },
+            {
+                korean: "전화가 울린다",
+                english: "The phone rings",
+                image: "📱🔔📢",
+                concept: "기계의 신호 발생",
+                hint: "주어 + 자동사",
+                pattern: "신호동사"
+            }
+        ];
+
+        let currentIndex = 0;
+        let correctAnswers = 0;
+        let totalAttempts = 0;
+
+        function loadExercise(index) {
+            const exercise = exercises[index];
+            
+            document.getElementById('exerciseNumber').textContent = index + 1;
+            document.getElementById('currentExercise').textContent = index + 1;
+            document.getElementById('conceptImage').innerHTML = `${exercise.image}<br><small style="font-size: 1rem; color: #666;">${exercise.concept}</small>`;
+            document.getElementById('koreanSentence').textContent = `"${exercise.korean}"`;
+            document.getElementById('englishTarget').textContent = exercise.english;
+            document.getElementById('userInput').value = '';
+            document.getElementById('feedback').style.display = 'none';
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = ((currentIndex + 1) / exercises.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            if (totalAttempts > 0) {
+                const accuracy = Math.round((correctAnswers / totalAttempts) * 100);
+                document.getElementById('accuracy').textContent = accuracy + '%';
+            }
+            document.getElementById('correctCount').textContent = correctAnswers;
+        }
+
+        function normalizeText(text) {
+            return text.toLowerCase().replace(/[.,!?]/g, '').trim();
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('userInput').value.trim();
+            const correctAnswer = exercises
